@@ -1,0 +1,228 @@
+[project]
+name = "barbless"
+version = "0.1.0"
+description = "Production data quarantine for Airflow - catch bad data before it corrupts your warehouse"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+    { name = "Brian Konzman", email = "bkonzman@gmail.com" }
+]
+maintainers = [
+    { name = "Brian Konzman", email = "bkonzman@gmail.com" }
+]
+requires-python = ">=3.12"
+keywords = [
+    "airflow",
+    "data-quality",
+    "data-validation",
+    "quarantine",
+    "schema-validation",
+    "etl",
+    "data-pipeline",
+    "snowflake",
+    "bigquery",
+    "redshift",
+    "pandas",
+    "polars",
+    "pyflink",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Database",
+    "Topic :: System :: Monitoring",
+    "Typing :: Typed",
+]
+dependencies = [
+    "apache-airflow>=2.7.0",
+    "pandas>=2.0.0",
+    "pyarrow>=14.0.0",
+    "pyyaml>=6.0.0",
+    "boto3>=1.28.0",  # For S3 quarantine
+    "snowflake-connector-python>=3.0.0",  # For Snowflake quarantine
+]
+
+[project.scripts]
+barbless = "barbless.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/yourusername/barbless"
+Documentation = "https://github.com/yourusername/barbless#readme"
+Repository = "https://github.com/yourusername/barbless"
+Issues = "https://github.com/yourusername/barbless/issues"
+Changelog = "https://github.com/yourusername/barbless/blob/master/CHANGELOG.md"
+
+[project.optional-dependencies]
+polars = [
+    "polars>=0.20.0",
+]
+pyarrow-extra = [
+    # pyarrow is already a core dependency, but this signals explicit pyarrow.Table support
+    "pyarrow>=14.0.0",
+]
+pyflink = [
+    "apache-flink>=1.18.0",
+]
+cli = [
+    "typer>=0.9.0",
+    "rich>=13.0.0",
+]
+all = [
+    "polars>=0.20.0",
+    "apache-flink>=1.18.0",
+    "typer>=0.9.0",
+    "rich>=13.0.0",
+]
+dev = [
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+    "pytest>=8.0.0",
+    "pytest-cov>=6.0.0",
+    "pre-commit>=4.0.0",
+    "types-pyyaml>=6.0.0",
+    "pandas-stubs>=2.0.0",
+    "types-boto3>=1.40.59",
+    "moto[s3]>=5.0.0",
+    "requests>=2.31.0",
+    "types-requests>=2.31.0",
+    "duckdb>=0.10.0",  # For database-backed quarantine testing
+    # Include all optional dataframe libraries for testing
+    "polars>=0.20.0",
+    "apache-flink>=1.18.0",
+    # CLI dependencies for development
+    "typer>=0.9.0",
+    "rich>=13.0.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # pyflakes
+    "I",      # isort
+    "N",      # pep8-naming
+    "UP",     # pyupgrade
+    "B",      # flake8-bugbear
+    "C4",     # flake8-comprehensions
+    "SIM",    # flake8-simplify
+    "TCH",    # flake8-type-checking
+    "RUF",    # Ruff-specific rules
+]
+ignore = [
+    "E501",   # line too long (handled by formatter)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = [
+    "S101",   # Allow assert in tests
+    "E721",   # Allow type comparisons with == in tests (for schema type checking)
+    "RUF001", # Allow ambiguous characters in test strings (symbols testing)
+    "B017",   # Allow blind Exception asserts in tests
+]
+"examples/**/*.py" = [
+    "RUF001", # Allow ambiguous characters in example strings
+]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_any_unimported = false
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+check_untyped_defs = true
+strict_equality = true
+# Exclude examples folder from type checking (demonstration code only)
+exclude = ["examples/"]
+
+[[tool.mypy.overrides]]
+module = [
+    "airflow.*",
+    "snowflake.*",
+    "boto3",
+    "botocore.*",
+    "pyarrow.*",
+    "polars.*",
+    "pyflink.*",
+    "duckdb",
+]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+disallow_untyped_calls = false
+warn_return_any = false
+# Allow test files to have less strict type checking since they work with mocks
+disallow_any_generics = false
+warn_unused_ignores = false
+# Tests use mocks extensively, so disable strict checks that conflict
+disable_error_code = ["arg-type", "assignment", "operator", "attr-defined", "method-assign", "misc", "unused-ignore"]
+
+[[tool.mypy.overrides]]
+module = "examples.*"
+# Examples are demonstration code, not production code - skip type checking
+ignore_errors = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+python_classes = "Test*"
+python_functions = "test_*"
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "--cov=barbless",
+    "--cov-report=term-missing:skip-covered",
+    "--cov-report=html",
+]
+markers = [
+    "integration: marks tests as integration tests (may require external services)",
+]
+
+[tool.coverage.run]
+source = ["src"]
+branch = true
+omit = [
+    "*/tests/*",
+    "*/__pycache__/*",
+]
+
+[tool.coverage.report]
+precision = 2
+show_missing = true
+skip_covered = false
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+]
+
+[dependency-groups]
+dev = [
+    "twine>=6.2.0",
+    "types-boto3>=1.40.59",
+]
