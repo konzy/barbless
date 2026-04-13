@@ -69,7 +69,7 @@ pyarrow-extra = [
     "pyarrow>=14.0.0",
 ]
 pyflink = [
-    "apache-flink>=1.18.0",
+    "apache-flink>=2.2.0",
 ]
 cli = [
     "typer>=0.9.0",
@@ -77,7 +77,7 @@ cli = [
 ]
 all = [
     "polars>=0.20.0",
-    "apache-flink>=1.18.0",
+    "apache-flink>=2.2.0",
     "typer>=0.9.0",
     "rich>=13.0.0",
 ]
@@ -96,7 +96,7 @@ dev = [
     "duckdb>=0.10.0",  # For database-backed quarantine testing
     # Include all optional dataframe libraries for testing
     "polars>=0.20.0",
-    "apache-flink>=1.18.0",
+    "apache-flink>=2.2.0",
     # CLI dependencies for development
     "typer>=0.9.0",
     "rich>=13.0.0",
