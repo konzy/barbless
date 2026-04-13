@@ -89,7 +89,7 @@ dev = [
     "pre-commit>=4.0.0",
     "types-pyyaml>=6.0.0",
     "pandas-stubs>=2.0.0",
-    "types-boto3>=1.40.59",
+    "types-boto3>=1.42.89",
     "moto[s3]>=5.0.0",
     "requests>=2.31.0",
     "types-requests>=2.31.0",
@@ -224,5 +224,5 @@ exclude_lines = [
 [dependency-groups]
 dev = [
     "twine>=6.2.0",
-    "types-boto3>=1.40.59",
+    "types-boto3>=1.42.89",
 ]
