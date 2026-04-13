@@ -62,7 +62,7 @@ Changelog = "https://github.com/yourusername/barbless/blob/master/CHANGELOG.md"
 
 [project.optional-dependencies]
 polars = [
-    "polars>=0.20.0",
+    "polars>=1.39.3",
 ]
 pyarrow-extra = [
     # pyarrow is already a core dependency, but this signals explicit pyarrow.Table support
@@ -76,7 +76,7 @@ cli = [
     "rich>=13.0.0",
 ]
 all = [
-    "polars>=0.20.0",
+    "polars>=1.39.3",
     "apache-flink>=1.18.0",
     "typer>=0.9.0",
     "rich>=13.0.0",
@@ -95,7 +95,7 @@ dev = [
     "types-requests>=2.31.0",
     "duckdb>=0.10.0",  # For database-backed quarantine testing
     # Include all optional dataframe libraries for testing
-    "polars>=0.20.0",
+    "polars>=1.39.3",
     "apache-flink>=1.18.0",
     # CLI dependencies for development
     "typer>=0.9.0",
